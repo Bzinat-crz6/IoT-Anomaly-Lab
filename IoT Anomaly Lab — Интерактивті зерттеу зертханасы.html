@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/zinat/Downloads/iot_anomaly_lab.html -->
+<html lang="kk"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Anomaly Lab — Интерактивті зерттеу зертханасы</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES (OFFLINE-READY, DARK ACADEMIC CYBERSECURITY)
+       ========================================================================== */
+    :root {
+      --bg-base: #060d1f;
+      --bg-surface: #0d1730;
+      --bg-card: #111f40;
+      --bg-card-hover: #162750;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.35);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-indigo: #6366f1;
+      --status-green: #10b981;
+      --status-green-bg: rgba(16, 185, 129, 0.14);
+      --status-amber: #f59e0b;
+      --status-amber-bg: rgba(245, 158, 11, 0.14);
+      --status-red: #ef4444;
+      --status-red-bg: rgba(239, 68, 68, 0.14);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 10px 25px -5px rgba(2, 6, 23, 0.55);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 15% 0%, #0f234d 0%, var(--bg-base) 55%);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION TABS
+       ========================================================================== */
+    header {
+      background: rgba(6, 13, 31, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-accent);
+      letter-spacing: 0.03em;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      background: rgba(17, 31, 64, 0.65);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card-hover);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%);
+      color: #ffffff;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.45);
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT & CARDS
+       ========================================================================== */
+    main {
+      flex: 1;
+      padding: 24px 0 40px 0;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .grid-2-col {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .grid-3-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2-col, .grid-2-equal {
+        grid-template-columns: 1fr;
+      }
+      .grid-3-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       BUTTONS, CONTROLS & BADGES
+       ========================================================================== */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.35);
+      color: #ffffff;
+    }
+
+    .btn-warning {
+      background: rgba(217, 119, 6, 0.2);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    .btn-warning:hover {
+      background: rgba(217, 119, 6, 0.35);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: rgba(5, 150, 105, 0.22);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .btn-success:hover {
+      background: rgba(5, 150, 105, 0.35);
+      color: #ffffff;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .status-ok {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .status-detected {
+      background: var(--status-green-bg);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-masked {
+      background: var(--status-red-bg);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .status-warn {
+      background: var(--status-amber-bg);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    /* ==========================================================================
+       CANVAS WRAPPER
+       ========================================================================== */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      background: #081126;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      cursor: crosshair;
+    }
+
+    .canvas-hint {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       METHOD COMPARISON CARDS (TAB 1)
+       ========================================================================== */
+    .method-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .method-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      transition: border-color 0.2s ease;
+    }
+
+    .method-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .method-card-header h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .method-formula {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent-cyan);
+      background: rgba(6, 13, 31, 0.6);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-mini {
+      background: rgba(17, 31, 64, 0.65);
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .metric-mini span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-mini strong {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       TABLES & LOGS (TAB 2 & TAB 3)
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: #09132b;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       ARCHITECTURE PIPELINE (TAB 4)
+       ========================================================================== */
+    .arch-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1.35fr auto 1.25fr;
+      gap: 12px;
+      align-items: stretch;
+      margin: 18px 0;
+    }
+
+    @media (max-width: 1024px) {
+      .arch-flow {
+        grid-template-columns: 1fr;
+      }
+      .arch-arrow {
+        transform: rotate(90deg);
+        justify-self: center;
+      }
+    }
+
+    .arch-tier {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .arch-tier.highlight-active {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .arch-tier.highlight-blocked {
+      border-color: var(--status-red);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+    }
+
+    .arch-tier.highlight-ok {
+      border-color: var(--status-green);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+    }
+
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .sub-node {
+      background: rgba(17, 31, 64, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-top: 10px;
+    }
+
+    .terminal-box {
+      background: #040814;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #34d399;
+      max-height: 210px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       CONFUSION MATRIX DEMO
+       ========================================================================== */
+    .cm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cm-cell {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    footer {
+      background: #040917;
+      border-top: 1px solid var(--border-subtle);
+      padding: 18px 0;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER & NAVIGATION -->
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M8 12h2l1.5-3 2 6 1.5-3H17"></path>
+            </svg>
+          </div>
+          <div class="brand-title">
+            <h1>
+              IoT Anomaly Lab — Интерактивті зерттеу зертханасы
+              <span class="badge-pill">CSE 5471 • LIVE DEMO</span>
+            </h1>
+            <p>IoT құрылғыларының деректеріндегі аномалияларды анықтау әдістерін зерттеу • Сәтбаев Университеті • 6B06301 – Ақпараттық қауіпсіздік</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Зертхана модульдері">
+        <button class="tab-btn active" data-tab="tab1" role="tab" aria-selected="true">
+          <span>1. Маскирлеу симуляторы (3σ)</span>
+        </button>
+        <button class="tab-btn" data-tab="tab2" role="tab" aria-selected="false">
+          <span>2. Біртіндеп FDI режимі (+0.05 °C/с)</span>
+        </button>
+        <button class="tab-btn" data-tab="tab3" role="tab" aria-selected="false">
+          <span>3. Нәтижелер дашборды (N = 25)</span>
+        </button>
+        <button class="tab-btn" data-tab="tab4" role="tab" aria-selected="false">
+          <span>4. Гибридті архитектура &amp; MQTT</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ========================================================================
+         TAB 1: МАСКИРЛЕУ СИМУЛЯТОРЫ (Z-SCORE MASKING EFFECT)
+         ======================================================================== -->
+    <section id="tab1" class="tab-panel active" role="tabpanel">
+      <div class="section-header">
+        <h2>1. Z-Score «Маскирлеу» эффектісінің интерактивті симуляторы</h2>
+        <p>Графикке тышқанмен басып аномалия нүктесін қосыңыз: классикалық 3σ дәлізі кеңейіп, шабуылды «қалыпты» деп жұтып қоятынын бақылаңыз.</p>
+      </div>
+
+      <div class="grid-2-col">
+        <!-- Left: Interactive Canvas -->
+        <div class="card">
+          <div class="btn-row">
+            <button class="btn btn-warning" id="btnAddOneAnomaly">+ 1 аномалия қосу (29.5 °C)</button>
+            <button class="btn btn-danger" id="btnAddThreeAnomalies">+ 3 аномалия қосу (маскирлеуді көру)</button>
+            <button class="btn" id="btnResetMasking">Бастапқы күйге қайтару</button>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="maskingCanvas" height="450" width="665" style="height: 360px;"></canvas>
+          </div>
+
+          <div class="canvas-hint">
+            <span>Кеңес: График аймағын түрту арқылы кез келген температура мәнін (20–35 °C) енгізуге болады.</span>
+            <span class="mono" id="maskingPointCount">Бақылау саны: N = 20</span>
+          </div>
+
+          <!-- Transparency Stats Strip -->
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;">
+            <div class="metric-mini">
+              <span>Жалпы орташа (μ)</span>
+              <strong id="statAllMean">22.74 °C</strong>
+            </div>
+            <div class="metric-mini">
+              <span>Станд. ауытқу (σ)</span>
+              <strong id="statAllStd">0.13 °C</strong>
+            </div>
+            <div class="metric-mini">
+              <span>Жоғарғы шек (μ + 3σ)</span>
+              <strong id="statUpper3Sigma" style="color: #fbbf24;">23.13 °C</strong>
+            </div>
+            <div class="metric-mini">
+              <span>Медиана / MAD</span>
+              <strong id="statMedMad" style="color: #34d399;">22.74 / 0.09</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 3 Live Comparison Cards -->
+        <div class="method-stack">
+          <!-- Method 1: All-data Z-Score -->
+          <div class="method-card" id="cardAllZ">
+            <div class="method-card-header">
+              <h3>1) Жалпы Z-Score (3σ Baseline)</h3>
+              <span class="status-badge status-ok" id="badgeAllZ">ҚАЛЫПТЫ (|Z| &lt; 3)</span>
+            </div>
+            <div class="method-formula">Z = |xᵢ − μ_all| / σ_all &gt; 3.0</div>
+            <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 10px;" id="descAllZ">
+              Барлық деректер бойынша μ және σ қайта есептеледі. Аномалиялар қосылғанда σ күрт өсіп, шек жоғары ығысады.
+            </p>
+            <div class="metric-grid">
+              <div class="metric-mini">
+                <span>Макс. |Z|-мәні</span>
+                <strong id="valMaxAllZ">1.79</strong>
+              </div>
+              <div class="metric-mini">
+                <span>Шек (Threshold)</span>
+                <strong>3.00</strong>
+              </div>
+              <div class="metric-mini">
+                <span>Анықталды</span>
+                <strong id="cntAllZ">0 / 0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Method 2: Clean Baseline Z-Score -->
+          <div class="method-card" id="cardCleanZ">
+            <div class="method-card-header">
+              <h3>2) Таза деректен Z-Score (Clean Baseline)</h3>
+              <span class="status-badge status-ok" id="badgeCleanZ">ҚАЛЫПТЫ</span>
+            </div>
+            <div class="method-formula">Z_clean = |xᵢ − μ_clean| / σ_clean &gt; 3.0</div>
+            <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 10px;">
+              Бастапқы таза 20 нүктеден бекітілген μ_clean және σ_clean мәндерін қолданады; шабуыл әсерінен ығыспайды.
+            </p>
+            <div class="metric-grid">
+              <div class="metric-mini">
+                <span>Макс. |Z_clean|</span>
+                <strong id="valMaxCleanZ">1.79</strong>
+              </div>
+              <div class="metric-mini">
+                <span>Таза шек (3σ)</span>
+                <strong id="valCleanThresh">23.13 °C</strong>
+              </div>
+              <div class="metric-mini">
+                <span>Анықталды</span>
+                <strong id="cntCleanZ">0 / 0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Method 3: Median / MAD Modified Z-Score -->
+          <div class="method-card" id="cardMadZ">
+            <div class="method-card-header">
+              <h3>3) Медиана / MAD негізіндегі Z-Score</h3>
+              <span class="status-badge status-ok" id="badgeMadZ">ҚАЛЫПТЫ</span>
+            </div>
+            <div class="method-formula">Mᵢ = 0.6745 · (xᵢ − Median) / MAD &gt; 3.5</div>
+            <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 10px;">
+              Робастты (орнықты) статистика: іріктемедегі шеткі ауытқулар медиана мен MAD-ты бұрмалай алмайды.
+            </p>
+            <div class="metric-grid">
+              <div class="metric-mini">
+                <span>Макс. |Mᵢ|</span>
+                <strong id="valMaxMadZ">1.67</strong>
+              </div>
+              <div class="metric-mini">
+                <span>Шек (Iglewicz)</span>
+                <strong>3.50</strong>
+              </div>
+              <div class="metric-mini">
+                <span>Анықталды</span>
+                <strong id="cntMadZ">0 / 0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 2: БІРТІНДЕП FDI РЕЖИМІ (STEALTHY FALSE DATA INJECTION)
+         ======================================================================== -->
+    <section id="tab2" class="tab-panel" role="tabpanel">
+      <div class="section-header">
+        <h2>2. Біртіндеп FDI шабуылы (+0.05 °C/сек баяу дрейф)</h2>
+        <p>Шабуылдаушы датчик көрсеткішін 22.7 °C-тан бастап секундына +0.05 °C-қа баяу көтереді. Әр әдістің реакция уақытын салыстырыңыз.</p>
+      </div>
+
+      <div class="grid-2-col">
+        <div class="card">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnFdiStart">▶ FDI шабуылын бастау</button>
+            <button class="btn btn-warning" id="btnFdiPause">❚❚ Кідірту (Pause)</button>
+            <button class="btn" id="btnFdiReset">↺ Қайта бастау</button>
+            <div style="margin-left: auto; display: flex; gap: 6px; align-items: center;">
+              <span style="font-size: 0.82rem; color: var(--text-secondary);">Жылдамдық:</span>
+              <button class="btn btn-primary" id="btnSpeed1x" style="padding: 6px 10px;">1x</button>
+              <button class="btn" id="btnSpeed2x" style="padding: 6px 10px;">2x</button>
+            </div>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="fdiCanvas" height="437" width="375" style="height: 350px;"></canvas>
+          </div>
+
+          <div class="canvas-hint">
+            <span>Уақыт: <strong class="mono" id="fdiTimeLabel" style="color: #fff;">0 сек</strong></span>
+            <span>Ағымдағы датчик мәні: <strong class="mono" id="fdiTempLabel" style="color: #38bdf8;">22.70 °C</strong></span>
+            <span>Адаптивті 3σ шегі: <strong class="mono" id="fdiAdaptiveThresh" style="color: #f87171;">23.25 °C</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1.05rem; margin-bottom: 6px;">Шабуылды алғаш анықтау журналы (Detection Log)</h3>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 14px;">
+            Адаптивті Z-Score баяу өсімге «үйреніп», 3σ дәлізін бірге созады да, шабуылды соңына дейін байқамайды.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Әдіс атауы</th>
+                  <th>Мәртебе</th>
+                  <th>Уақыт (сек)</th>
+                  <th>Мәні (°C)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Жалпы (Адаптивті) Z-Score</strong></td>
+                  <td><span class="status-badge status-masked" id="fdiLogAllStatus">БАҚЫЛАУДА</span></td>
+                  <td class="mono" id="fdiLogAllTime">—</td>
+                  <td class="mono" id="fdiLogAllTemp">—</td>
+                </tr>
+                <tr>
+                  <td><strong>Таза деректен Z-Score</strong></td>
+                  <td><span class="status-badge status-ok" id="fdiLogCleanStatus">БАҚЫЛАУДА</span></td>
+                  <td class="mono" id="fdiLogCleanTime">—</td>
+                  <td class="mono" id="fdiLogCleanTemp">—</td>
+                </tr>
+                <tr>
+                  <td><strong>Медиана / MAD Z-Score</strong></td>
+                  <td><span class="status-badge status-ok" id="fdiLogMadStatus">БАҚЫЛАУДА</span></td>
+                  <td class="mono" id="fdiLogMadTime">—</td>
+                  <td class="mono" id="fdiLogMadTemp">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 16px; padding: 14px; border-radius: var(--radius-md); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);">
+            <strong style="color: #fca5a5; font-size: 0.88rem; display: block; margin-bottom: 4px;">
+              Неліктен бұл өндірісте қауіпті?
+            </strong>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">
+              Сервер бөлмесінде немесе реакторда температура +0.05 °C/сек жылдамдықпен 22.7 °C-тан 29+ °C-қа көтерілгенше, жылжымалы статистикалық шек оны «қалыпты тренд» деп қабылдайды.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 3: НӘТИЖЕЛЕР ДАШБОРДЫ (N = 25 ЭМПИРИКАЛЫҚ ТАЛДАУ)
+         ======================================================================== -->
+    <section id="tab3" class="tab-panel" role="tabpanel">
+      <div class="section-header">
+        <h2>3. Эмпирикалық зерттеу нәтижелерінің дашборды (N = 25)</h2>
+        <p>N-BaIoT және SWaT деректер қорынан алынған N = 25 бақылау (19 қалыпты: 22.3–23.2 °C; 6 аномалия: x ≥ 27.9 °C) бойынша салыстырмалы талдау.</p>
+      </div>
+
+      <!-- Statistical Validation Badges -->
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+        <span class="status-badge status-detected">Фридман критерийі: χ² = 50.0 (p &lt; 0.001 • H₀ теріске шығарылды)</span>
+        <span class="status-badge status-ok">Вилкоксон тесті: p = 0.031 (&lt; 0.05)</span>
+        <span class="status-badge status-masked">Пирсон корреляциясы (Z-Score): r = -0.985</span>
+        <span class="status-badge status-warn">Спирмен корреляциясы: ρ = -0.24</span>
+      </div>
+
+      <!-- Main Comparison Table -->
+      <div class="card" style="margin-bottom: 20px;">
+        <h3 style="font-size: 1.05rem; margin-bottom: 12px;">Сипаттамалық статистика және режимдер бойынша F1-score кестесі</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Модель / Алгоритм</th>
+                <th>Орташа F1-score (N=25)</th>
+                <th>Станд. ауытқу (s)</th>
+                <th>95% Сенім аралығы (CI)</th>
+                <th>Қалыпты режим (n=19)</th>
+                <th>Аномалия режимі (n=6)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Z-Score (3σ Baseline)</strong></td>
+                <td class="mono">84.61%</td>
+                <td class="mono">± 6.56%</td>
+                <td class="mono">[81.91 ; 87.32]</td>
+                <td class="mono">88.17%</td>
+                <td class="mono" style="color: #f87171; font-weight: 700;">73.33% (Құлдырау)</td>
+              </tr>
+              <tr>
+                <td><strong>Isolation Forest (ML)</strong></td>
+                <td class="mono" style="color: #60a5fa; font-weight: 700;">94.21%</td>
+                <td class="mono">± 1.34%</td>
+                <td class="mono">[93.65 ; 94.76]</td>
+                <td class="mono">94.38%</td>
+                <td class="mono" style="color: #34d399; font-weight: 700;">93.67%</td>
+              </tr>
+              <tr>
+                <td><strong>Deep Autoencoder (DL)</strong></td>
+                <td class="mono" style="color: #34d399; font-weight: 700;">96.47%</td>
+                <td class="mono">± 0.56%</td>
+                <td class="mono">[96.24 ; 96.70]</td>
+                <td class="mono">96.52%</td>
+                <td class="mono" style="color: #34d399; font-weight: 700;">96.31%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Two Charts: Figure 1 and Figure 2 -->
+      <div class="grid-2-equal" style="margin-bottom: 20px;">
+        <div class="card">
+          <h3 style="font-size: 1rem; margin-bottom: 4px;">1-сурет. Қалыпты және аномалия режимдеріндегі F1-score</h3>
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">
+            Шабуыл режимінде Z-Score дәлдігі 73.33%-ға түседі, ал ML/DL тұрақты қалады.
+          </p>
+          <div class="canvas-box">
+            <canvas id="fig1BarCanvas" height="290"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1rem; margin-bottom: 4px;">2-сурет. Температура (x) мен F1-score корреляциясы (r = -0.985)</h3>
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">
+            1-кластер (22.3–23.2 °C) және 2-кластер (x ≥ 27.9 °C) арасындағы сызықтық құлдырау.
+          </p>
+          <div class="canvas-box">
+            <canvas id="fig2ScatterCanvas" height="290"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RQ1 - RQ3 Status Cards -->
+      <div class="grid-3-col" style="margin-bottom: 20px;">
+        <div class="card" style="border-color: rgba(16, 185, 129, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h3 style="font-size: 1rem;">RQ1: Анықтау дәлдігі</h3>
+            <span class="status-badge status-detected">Расталды (H₁)</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            ML/DL модельдері классикалық Z-Score-ға қарағанда орташа F1-score дәлдігін <strong>+9.60–11.86 п.т.-қа</strong> арттырды (Фридман χ² = 50.0, p &lt; 0.001).
+          </p>
+        </div>
+
+        <div class="card" style="border-color: rgba(59, 130, 246, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h3 style="font-size: 1rem;">RQ2: Кідіріс уақыты</h3>
+            <span class="status-badge status-ok">Есептік бағалау</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            Isolation Forest орындалу кідірісі <strong>~2–4 мс</strong> деңгейінде бағаланды; нақты ESP32 микроконтроллерінде өлшеу келесі кезеңде жүргізіледі.
+          </p>
+        </div>
+
+        <div class="card" style="border-color: rgba(245, 158, 11, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h3 style="font-size: 1rem;">RQ3: Жалған дабыл (FPR &lt; 3%)</h3>
+            <span class="status-badge status-warn">Зерттеу шектеуі</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            N = 25 шағын пилоттық іріктемеде толық шатасу матрицасы мен FPR &lt; 3% есептелмеді. Дәл бағалау үшін <strong>10 000+ жазба</strong> қажет.
+          </p>
+        </div>
+      </div>
+
+      <!-- Confusion Matrix Next-Stage Module -->
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <h3 style="font-size: 1.02rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              Шатасу матрицасы (Confusion Matrix)
+              <span class="status-badge status-warn">Келесі кезең модулі: N ≥ 10 000 N-BaIoT/SWaT деректеріне арналған</span>
+            </h3>
+            <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">
+              Академиялық адалдық талаптарына сай N = 25 таңдамасы үшін қолдан матрица құрастырылмады. Төменде келесі кезеңдегі есептеу құрылымы берілген.
+            </p>
+          </div>
+          <button class="btn btn-primary" id="btnToggleCmDemo">Демо-үлгіні көру / Жасыру</button>
+        </div>
+
+        <div id="cmDemoContainer" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+          <div class="grid-2-equal">
+            <div class="cm-grid">
+              <div class="cm-cell" style="border-color: rgba(16, 185, 129, 0.4);">
+                <span style="font-size: 0.75rem; color: #34d399; font-weight: 700;">TP (True Positive)</span>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">Нақты аномалияны дұрыс анықтау (шабуыл ұсталды).</p>
+              </div>
+              <div class="cm-cell" style="border-color: rgba(245, 158, 11, 0.4);">
+                <span style="font-size: 0.75rem; color: #fbbf24; font-weight: 700;">FP (False Positive — Жалған дабыл)</span>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">Қалыпты трафикті қателесіп шабуыл деп белгілеу.</p>
+              </div>
+              <div class="cm-cell" style="border-color: rgba(239, 68, 68, 0.4);">
+                <span style="font-size: 0.75rem; color: #f87171; font-weight: 700;">FN (False Negative — Өткізіп алу)</span>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">Шабуылды байқамай өткізіп жіберу (маскирлеу салдары).</p>
+              </div>
+              <div class="cm-cell" style="border-color: rgba(59, 130, 246, 0.4);">
+                <span style="font-size: 0.75rem; color: #60a5fa; font-weight: 700;">TN (True Negative)</span>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">Қалыпты сенсор күйін дұрыс растау.</p>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-surface); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: center;">
+              <div class="method-formula" style="font-size: 0.88rem; margin-bottom: 10px;">
+                FPR = FP / (FP + TN) &lt; 3.0% (H₂ мақсатты шегі)
+              </div>
+              <p style="font-size: 0.84rem; color: var(--text-secondary);">
+                Үлкен көлемді N-BaIoT және SWaT жиынтықтарында (10 000+ пакет) сигнатуралық сүзгі белгілі DoS трафигін алдын ала оқшаулап, Isolation Forest модельіне түсетін жалған дабылдар (FP) санын 3%-дан төмен ұстауға мүмкіндік береді.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 4: ГИБРИДТІ АРХИТЕКТУРА СЫЗБАСЫ & MQTT БОЛАШАҒЫ
+         ======================================================================== -->
+    <section id="tab4" class="tab-panel" role="tabpanel">
+      <div class="section-header">
+        <h2>4. Екі деңгейлі Edge–Fog гибридті архитектурасы және MQTT болашағы</h2>
+        <p>ESP32 микроконтроллері (RAM ≤ 520 КБ) мен Шлюз арасындағы есептеу жүктемесін оңтайлы бөлу схемасы.</p>
+      </div>
+
+      <!-- Interactive Packet Flow Simulator -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="btn-row">
+          <span style="font-size: 0.88rem; font-weight: 700; color: #fff;">Пакет ағынын тестілеу:</span>
+          <button class="btn btn-success" id="btnSendNormalPkt">1. Қалыпты пакет (22.8 °C)</button>
+          <button class="btn btn-danger" id="btnSendDosPkt">2. Белгілі DoS / Mirai тасқыны</button>
+          <button class="btn btn-warning" id="btnSendFdiPkt">3. Жасырын FDI аномалиясы (29.4 °C)</button>
+        </div>
+
+        <div class="arch-flow">
+          <!-- Node 0: Sensor -->
+          <div class="arch-tier" id="nodeSensor">
+            <span class="status-badge status-ok">IIoT ДАТЧИК</span>
+            <h3 style="font-size: 1rem; margin-top: 8px;">Телеметрия көзі</h3>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px;">
+              Температура, қысым және желілік пакеттер ағыны.
+            </p>
+            <div class="sub-node mono" style="font-size: 0.78rem;" id="nodeSensorState">
+              Күйі: Күту режимі
+            </div>
+          </div>
+
+          <div class="arch-arrow">→</div>
+
+          <!-- Node 1: ESP32 Edge -->
+          <div class="arch-tier" id="nodeEdge">
+            <span class="status-badge status-detected">1-ДЕҢГЕЙ: EDGE (ESP32 • RAM ≤ 520 КБ)</span>
+            <h3 style="font-size: 1rem; margin-top: 8px;">Микроконтроллер сүзгісі</h3>
+            <div class="sub-node">
+              <strong style="font-size: 0.84rem; color: #38bdf8;">А) Сигнатуралық сүзгі (~0.2 мс)</strong>
+              <p style="font-size: 0.78rem; color: var(--text-secondary);">Белгілі DoS/Mirai үлгілерін бірден бұғаттайды.</p>
+            </div>
+            <div class="sub-node">
+              <strong style="font-size: 0.84rem; color: #60a5fa;">Б) Isolation Forest (~2–4 мс • F1 = 94.21%)</strong>
+              <p style="font-size: 0.78rem; color: var(--text-secondary);">Жеңіл ағаштар арқылы ауытқуды бағалайды.</p>
+            </div>
+          </div>
+
+          <div class="arch-arrow">→</div>
+
+          <!-- Node 2: Fog Gateway -->
+          <div class="arch-tier" id="nodeFog">
+            <span class="status-badge status-warn">2-ДЕҢГЕЙ: FOG / ШЛЮЗ (GATEWAY)</span>
+            <h3 style="font-size: 1rem; margin-top: 8px;">Терең талдау және SOC</h3>
+            <div class="sub-node">
+              <strong style="font-size: 0.84rem; color: #34d399;">Deep Autoencoder (~12–18 мс • F1 = 96.47%)</strong>
+              <p style="font-size: 0.78rem; color: var(--text-secondary);">Тек Edge деңгейі белгілеген күдікті пакеттерді терең тексереді.</p>
+            </div>
+            <div class="sub-node">
+              <strong style="font-size: 0.84rem; color: #f87171;">SOC / Дабыл жүйесі</strong>
+              <p style="font-size: 0.78rem; color: var(--text-secondary);">Операторға оқшаулау сигналын жібереді.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="flowResultBanner" style="padding: 13px 16px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 0.88rem;">
+          Жоғарыдағы батырмалардың бірін басып, пакеттің ESP32 және Шлюз арқылы өту жолы мен кідірісін тексеріңіз.
+        </div>
+      </div>
+
+      <!-- Future Work: Physical ESP32 + MQTT Live Integration -->
+      <div class="grid-2-col">
+        <div class="card">
+          <h3 style="font-size: 1.05rem; margin-bottom: 8px;">Келешекте: Нақты ESP32 + MQTT тікелей интеграциясы</h3>
+          <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 12px;">
+            Дипломдық жоба кезеңінде физикалық <strong>ESP32</strong> платасы мен температура датчигі (DS18B20 / DHT22) <strong>MQTT over WebSockets</strong> протоколы арқылы осы веб-платформаға тікелей қосылады.
+          </p>
+          <ul style="padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.65;">
+            <li><strong>RQ2 сұрағын толық жабу:</strong> ESP32-дегі TinyML / C++ Isolation Forest инференс уақытын (<code>t_infer_ms</code>) және желілік кідірісті нақты аппаратта өлшеу.</li>
+            <li><strong>Тікелей телеметрия ағыны:</strong> Нақты датчиктен келген JSON пакеттерін 1- және 2-бөлімдегі графиктерге нақты уақытта беру.</li>
+            <li><strong>Ресурс мониторингі:</strong> ESP32 жедел жадының (520 КБ ішіндегі бос орын) нақты жүктемесін бақылау.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3 style="font-size: 0.98rem;">MQTT Broker (WebSocket) телеметрия ағыны (Симуляция)</h3>
+            <button class="btn" id="btnToggleMqtt" style="padding: 5px 10px; font-size: 0.78rem;">Ағынды тоқтату</button>
+          </div>
+          <div class="terminal-box" id="mqttTerminal"><div style="color: rgb(251, 191, 36);">[15:04:06] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":28.60,"iforest_ms":2.6,"ram_free_kb":348,"status":"ANOMALY_FORWARD_GATEWAY"}</div><div style="color: rgb(52, 211, 153);">[15:04:08] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.87,"iforest_ms":2.8,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[15:04:10] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.96,"iforest_ms":3.2,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[15:04:12] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.72,"iforest_ms":3.1,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[15:04:14] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.95,"iforest_ms":3.2,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[15:04:15] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.91,"iforest_ms":2.5,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[15:04:17] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.94,"iforest_ms":2.5,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(251, 191, 36);">[15:04:19] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":28.89,"iforest_ms":3.0,"ram_free_kb":348,"status":"ANOMALY_FORWARD_GATEWAY"}</div><div style="color: rgb(52, 211, 153);">[01:19:24] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.88,"iforest_ms":2.3,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[01:19:25] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.88,"iforest_ms":2.5,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[01:19:27] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.67,"iforest_ms":3.2,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[01:19:29] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.91,"iforest_ms":3.3,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[01:19:30] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.81,"iforest_ms":3.2,"ram_free_kb":348,"status":"OK"}</div><div style="color: rgb(52, 211, 153);">[01:19:32] topic: satbayev/iiot/esp32-01 -&gt; {"device":"esp32-node-01","temp":22.99,"iforest_ms":2.5,"ram_free_kb":348,"status":"OK"}</div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER CREDITS -->
+  <footer>
+    <div class="container">
+      <p>
+        <strong>IoT Anomaly Lab</strong> • Авторлар: Болатова З., Берікқызы А., Сарбасов А. • Ғылыми жетекші: Мамырова А. • Сәтбаев Университеті, Алматы, 2026
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       SELF-CONTAINED INTERACTIVE LOGIC & CANVAS RENDERERS
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         UTILITY MATH FUNCTIONS
+         ------------------------------------------------------------------------ */
+      function mean(arr) {
+        if (!arr.length) return 0;
+        return arr.reduce((a, b) => a + b, 0) / arr.length;
+      }
+
+      function stdDev(arr) {
+        if (arr.length < 2) return 0.0001;
+        const m = mean(arr);
+        const variance = arr.reduce((acc, v) => acc + Math.pow(v - m, 2), 0) / (arr.length - 1);
+        return Math.max(Math.sqrt(variance), 0.0001);
+      }
+
+      function median(arr) {
+        if (!arr.length) return 0;
+        const sorted = [...arr].sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        return sorted.length % 2 !== 0
+          ? sorted[mid]
+          : (sorted[mid - 1] + sorted[mid]) / 2;
+      }
+
+      function mad(arr) {
+        const med = median(arr);
+        const absDevs = arr.map(v => Math.abs(v - med));
+        return Math.max(median(absDevs), 0.0001);
+      }
+
+      function setupHiDPICanvas(canvas, cssHeight) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const cssWidth = Math.max(rect.width, 300);
+        canvas.width = Math.floor(cssWidth * dpr);
+        canvas.height = Math.floor(cssHeight * dpr);
+        canvas.style.height = cssHeight + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        return { ctx, width: cssWidth, height: cssHeight };
+      }
+
+      /* ------------------------------------------------------------------------
+         TAB NAVIGATION
+         ------------------------------------------------------------------------ */
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          tabPanels.forEach(p => p.classList.remove('active'));
+
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          const targetId = btn.getAttribute('data-tab');
+          document.getElementById(targetId).classList.add('active');
+
+          // Redraw visible canvases upon tab activation
+          if (targetId === 'tab1') renderMaskingSimulator();
+          if (targetId === 'tab2') renderFdiChart();
+          if (targetId === 'tab3') {
+            renderFig1BarChart();
+            renderFig2ScatterChart();
+          }
+        });
+      });
+
+      /* ========================================================================
+         MODULE 1: Z-SCORE MASKING SIMULATOR
+         ======================================================================== */
+      const INITIAL_NORMAL_DATA = [
+        22.55, 22.72, 22.64, 22.88, 22.79, 22.51, 22.93, 22.68, 22.81, 22.75,
+        22.60, 22.85, 22.97, 22.69, 22.74, 22.83, 22.58, 22.90, 22.77, 22.66
+      ];
+
+      let maskingSeries = INITIAL_NORMAL_DATA.map(v => ({ val: v, isInjected: false }));
+      const cleanMu = mean(INITIAL_NORMAL_DATA);
+      const cleanSigma = stdDev(INITIAL_NORMAL_DATA);
+      const cleanUpperThresh = cleanMu + 3 * cleanSigma;
+
+      const maskingCanvas = document.getElementById('maskingCanvas');
+
+      function renderMaskingSimulator() {
+        const { ctx, width, height } = setupHiDPICanvas(maskingCanvas, 360);
+        const values = maskingSeries.map(d => d.val);
+        const muAll = mean(values);
+        const sigmaAll = stdDev(values);
+        const upper3Sigma = muAll + 3 * sigmaAll;
+        const lower3Sigma = muAll - 3 * sigmaAll;
+        const medVal = median(values);
+        const madVal = mad(values);
+
+        // Evaluate methods for every point
+        let injectedCount = 0;
+        let detectedAllCount = 0;
+        let detectedCleanCount = 0;
+        let detectedMadCount = 0;
+        let maxAllZ = 0;
+        let maxCleanZ = 0;
+        let maxMadZ = 0;
+
+        maskingSeries.forEach(pt => {
+          const zAll = Math.abs(pt.val - muAll) / sigmaAll;
+          const zClean = Math.abs(pt.val - cleanMu) / cleanSigma;
+          const zMad = Math.abs(0.6745 * (pt.val - medVal) / madVal);
+
+          if (zAll > maxAllZ) maxAllZ = zAll;
+          if (zClean > maxCleanZ) maxCleanZ = zClean;
+          if (zMad > maxMadZ) maxMadZ = zMad;
+
+          if (pt.isInjected) {
+            injectedCount++;
+            if (zAll > 3.0) detectedAllCount++;
+            if (zClean > 3.0) detectedCleanCount++;
+            if (zMad > 3.5) detectedMadCount++;
+          }
+        });
+
+        // Update DOM stats
+        document.getElementById('maskingPointCount').textContent = `Бақылау саны: N = ${maskingSeries.length}`;
+        document.getElementById('statAllMean').textContent = `${muAll.toFixed(2)} °C`;
+        document.getElementById('statAllStd').textContent = `${sigmaAll.toFixed(2)} °C`;
+        document.getElementById('statUpper3Sigma').textContent = `${upper3Sigma.toFixed(2)} °C`;
+        document.getElementById('statMedMad').textContent = `${medVal.toFixed(2)} / ${madVal.toFixed(2)}`;
+
+        document.getElementById('valMaxAllZ').textContent = maxAllZ.toFixed(2);
+        document.getElementById('cntAllZ').textContent = `${detectedAllCount} / ${injectedCount}`;
+
+        document.getElementById('valMaxCleanZ').textContent = maxCleanZ.toFixed(2);
+        document.getElementById('valCleanThresh').textContent = `${cleanUpperThresh.toFixed(2)} °C`;
+        document.getElementById('cntCleanZ').textContent = `${detectedCleanCount} / ${injectedCount}`;
+
+        document.getElementById('valMaxMadZ').textContent = maxMadZ.toFixed(2);
+        document.getElementById('cntMadZ').textContent = `${detectedMadCount} / ${injectedCount}`;
+
+        // Update Status Badges
+        const badgeAllZ = document.getElementById('badgeAllZ');
+        const badgeCleanZ = document.getElementById('badgeCleanZ');
+        const badgeMadZ = document.getElementById('badgeMadZ');
+
+        if (injectedCount === 0) {
+          badgeAllZ.className = 'status-badge status-ok';
+          badgeAllZ.textContent = 'ҚАЛЫПТЫ (|Z| < 3)';
+          badgeCleanZ.className = 'status-badge status-ok';
+          badgeCleanZ.textContent = 'ҚАЛЫПТЫ';
+          badgeMadZ.className = 'status-badge status-ok';
+          badgeMadZ.textContent = 'ҚАЛЫПТЫ';
+        } else {
+          if (detectedAllCount < injectedCount) {
+            badgeAllZ.className = 'status-badge status-masked';
+            badgeAllZ.textContent = 'МАСКИРЛЕУ: Аномалия жасырылды!';
+          } else {
+            badgeAllZ.className = 'status-badge status-warn';
+            badgeAllZ.textContent = 'ШЕК КЕҢЕЙУДЕ (σ өсті)';
+          }
+
+          badgeCleanZ.className = 'status-badge status-detected';
+          badgeCleanZ.textContent = 'АНЫҚТАЛДЫ';
+
+          badgeMadZ.className = 'status-badge status-detected';
+          badgeMadZ.textContent = 'АНЫҚТАЛДЫ (Тұрақты)';
+        }
+
+        // Draw Canvas
+        const pad = { top: 28, right: 24, bottom: 38, left: 54 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const minY = 20.0;
+        const maxY = 35.0;
+        const mapY = val => pad.top + plotH - ((val - minY) / (maxY - minY)) * plotH;
+        const mapX = idx => pad.left + (idx / Math.max(maskingSeries.length - 1, 1)) * plotW;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Horizontal grid & Y labels
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let t = 20; t <= 35; t += 3) {
+          const y = mapY(t);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(width - pad.right, y);
+          ctx.stroke();
+          ctx.fillText(`${t}°C`, pad.left - 8, y);
+        }
+
+        // Adaptive ±3σ Corridor (Shaded Red/Amber Band)
+        const yTop3 = Math.max(pad.top, mapY(Math.min(upper3Sigma, maxY)));
+        const yBot3 = Math.min(pad.top + plotH, mapY(Math.max(lower3Sigma, minY)));
+        ctx.fillStyle = injectedCount > 0 ? 'rgba(239, 68, 68, 0.16)' : 'rgba(56, 189, 248, 0.12)';
+        ctx.fillRect(pad.left, yTop3, plotW, Math.max(yBot3 - yTop3, 2));
+
+        // Upper 3σ dashed line
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = injectedCount > 0 ? '#f87171' : '#38bdf8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yTop3);
+        ctx.lineTo(width - pad.right, yTop3);
+        ctx.stroke();
+
+        // Clean Baseline 3σ threshold line (Green dashed)
+        const yCleanTop = mapY(cleanUpperThresh);
+        ctx.strokeStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yCleanTop);
+        ctx.lineTo(width - pad.right, yCleanTop);
+        ctx.stroke();
+        ctx.restore();
+
+        // Moving Mean μ line
+        const yMean = mapY(muAll);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yMean);
+        ctx.lineTo(width - pad.right, yMean);
+        ctx.stroke();
+
+        // Data Polyline
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        maskingSeries.forEach((pt, i) => {
+          const x = mapX(i);
+          const y = mapY(pt.val);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Data Points
+        maskingSeries.forEach((pt, i) => {
+          const x = mapX(i);
+          const y = mapY(pt.val);
+          const zAll = Math.abs(pt.val - muAll) / sigmaAll;
+          const isMasked = pt.isInjected && zAll <= 3.0;
+
+          ctx.beginPath();
+          ctx.arc(x, y, pt.isInjected ? 6.5 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = pt.isInjected ? (isMasked ? '#f59e0b' : '#ef4444') : '#38bdf8';
+          ctx.fill();
+          ctx.strokeStyle = '#060d1f';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          if (pt.isInjected) {
+            ctx.fillStyle = isMasked ? '#fcd34d' : '#fca5a5';
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+              isMasked ? `${pt.val.toFixed(1)}° (Жасырылды!)` : `${pt.val.toFixed(1)}°`,
+              x,
+              y - 12
+            );
+          }
+        });
+
+        // Legend at top of canvas
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = injectedCount > 0 ? '#fca5a5' : '#7dd3fc';
+        ctx.fillText(`--- Жалпы 3σ шегі (${upper3Sigma.toFixed(2)} °C)`, pad.left + 6, 14);
+        ctx.fillStyle = '#34d399';
+        ctx.fillText(`--- Таза 3σ шегі (${cleanUpperThresh.toFixed(2)} °C)`, pad.left + 230, 14);
+      }
+
+      // Click on canvas to inject custom temperature point
+      maskingCanvas.addEventListener('click', (e) => {
+        const rect = maskingCanvas.getBoundingClientRect();
+        const clickY = e.clientY - rect.top;
+        const padTop = 28;
+        const padBottom = 38;
+        const plotH = 360 - padTop - padBottom;
+        const ratio = Math.min(Math.max((clickY - padTop) / plotH, 0), 1);
+        const temp = 35.0 - ratio * (35.0 - 20.0);
+
+        if (maskingSeries.length >= 34) {
+          maskingSeries.shift();
+        }
+        maskingSeries.push({ val: Number(temp.toFixed(2)), isInjected: temp > 24.0 });
+        renderMaskingSimulator();
+      });
+
+      document.getElementById('btnAddOneAnomaly').addEventListener('click', () => {
+        if (maskingSeries.length >= 34) maskingSeries.shift();
+        maskingSeries.push({ val: 29.5, isInjected: true });
+        renderMaskingSimulator();
+      });
+
+      document.getElementById('btnAddThreeAnomalies').addEventListener('click', () => {
+        [29.2, 30.8, 31.6].forEach(val => {
+          if (maskingSeries.length >= 34) maskingSeries.shift();
+          maskingSeries.push({ val, isInjected: true });
+        });
+        renderMaskingSimulator();
+      });
+
+      document.getElementById('btnResetMasking').addEventListener('click', () => {
+        maskingSeries = INITIAL_NORMAL_DATA.map(v => ({ val: v, isInjected: false }));
+        renderMaskingSimulator();
+      });
+
+      /* ========================================================================
+         MODULE 2: STEALTHY FDI MODE (+0.05 °C / SEC RAMP-UP)
+         ======================================================================== */
+      const fdiCanvas = document.getElementById('fdiCanvas');
+      let fdiTimer = null;
+      let fdiSpeed = 1;
+      let fdiStep = 0;
+      let fdiHistory = [];
+      let fdiDetected = { all: null, clean: null, mad: null };
+
+      function initFdiState() {
+        fdiStep = 0;
+        fdiDetected = { all: null, clean: null, mad: null };
+        fdiHistory = [];
+        // Seed 15 normal baseline points at 22.7 °C
+        for (let i = -14; i <= 0; i++) {
+          const jitter = Math.sin(i * 1.7) * 0.08;
+          const val = 22.7 + jitter;
+          fdiHistory.push({
+            sec: i,
+            val,
+            upperAll: 23.25
+          });
+        }
+        updateFdiLogUI();
+        renderFdiChart();
+      }
+
+      function updateFdiLogUI() {
+        const cur = fdiHistory[fdiHistory.length - 1];
+        document.getElementById('fdiTimeLabel').textContent = `${fdiStep} сек`;
+        document.getElementById('fdiTempLabel').textContent = `${cur.val.toFixed(2)} °C`;
+        document.getElementById('fdiAdaptiveThresh').textContent = `${cur.upperAll.toFixed(2)} °C`;
+
+        // Adaptive Z-Score log
+        const elAllSt = document.getElementById('fdiLogAllStatus');
+        if (fdiDetected.all) {
+          elAllSt.className = 'status-badge status-warn';
+          elAllSt.textContent = 'КЕШ АНЫҚТАЛДЫ';
+          document.getElementById('fdiLogAllTime').textContent = `${fdiDetected.all.sec} с`;
+          document.getElementById('fdiLogAllTemp').textContent = `${fdiDetected.all.val.toFixed(2)} °C`;
+        } else {
+          elAllSt.className = 'status-badge status-masked';
+          elAllSt.textContent = fdiStep > 0 ? 'БАЙҚАМАДЫ (Маскирлеу)' : 'БАҚЫЛАУДА';
+          document.getElementById('fdiLogAllTime').textContent = '—';
+          document.getElementById('fdiLogAllTemp').textContent = '—';
+        }
+
+        // Clean Z-Score log
+        const elCleanSt = document.getElementById('fdiLogCleanStatus');
+        if (fdiDetected.clean) {
+          elCleanSt.className = 'status-badge status-detected';
+          elCleanSt.textContent = 'ЕРТЕ АНЫҚТАЛДЫ';
+          document.getElementById('fdiLogCleanTime').textContent = `${fdiDetected.clean.sec} с`;
+          document.getElementById('fdiLogCleanTemp').textContent = `${fdiDetected.clean.val.toFixed(2)} °C`;
+        } else {
+          elCleanSt.className = 'status-badge status-ok';
+          elCleanSt.textContent = 'БАҚЫЛАУДА';
+          document.getElementById('fdiLogCleanTime').textContent = '—';
+          document.getElementById('fdiLogCleanTemp').textContent = '—';
+        }
+
+        // MAD Z-Score log
+        const elMadSt = document.getElementById('fdiLogMadStatus');
+        if (fdiDetected.mad) {
+          elMadSt.className = 'status-badge status-detected';
+          elMadSt.textContent = 'ЕРТЕ АНЫҚТАЛДЫ';
+          document.getElementById('fdiLogMadTime').textContent = `${fdiDetected.mad.sec} с`;
+          document.getElementById('fdiLogMadTemp').textContent = `${fdiDetected.mad.val.toFixed(2)} °C`;
+        } else {
+          elMadSt.className = 'status-badge status-ok';
+          elMadSt.textContent = 'БАҚЫЛАУДА';
+          document.getElementById('fdiLogMadTime').textContent = '—';
+          document.getElementById('fdiLogMadTemp').textContent = '—';
+        }
+      }
+
+      function stepFdiSimulation() {
+        if (fdiStep >= 140) {
+          stopFdiTimer();
+          return;
+        }
+        fdiStep++;
+        const noise = Math.sin(fdiStep * 1.3) * 0.04;
+        const val = 22.7 + fdiStep * 0.05 + noise;
+
+        // Sliding window of last 25 points for adaptive Z-score
+        const windowVals = fdiHistory.slice(-24).map(d => d.val).concat(val);
+        const wMean = mean(windowVals);
+        const wStd = stdDev(windowVals);
+        const upperAll = wMean + 3 * wStd;
+        const zAll = Math.abs(val - wMean) / wStd;
+
+        // Clean baseline (initial 15 normal points)
+        const baseVals = fdiHistory.slice(0, 15).map(d => d.val);
+        const bMean = mean(baseVals);
+        const bStd = stdDev(baseVals);
+        const zClean = Math.abs(val - bMean) / bStd;
+
+        // Robust Median/MAD anchored on initial clean window + expanding buffer
+        const bMed = median(baseVals);
+        const bMad = mad(baseVals);
+        const zMad = Math.abs(0.6745 * (val - bMed) / bMad);
+
+        if (!fdiDetected.all && zAll > 3.0) {
+          fdiDetected.all = { sec: fdiStep, val };
+        }
+        if (!fdiDetected.clean && zClean > 3.0) {
+          fdiDetected.clean = { sec: fdiStep, val };
+        }
+        if (!fdiDetected.mad && zMad > 3.5) {
+          fdiDetected.mad = { sec: fdiStep, val };
+        }
+
+        fdiHistory.push({ sec: fdiStep, val, upperAll });
+        updateFdiLogUI();
+        renderFdiChart();
+      }
+
+      function renderFdiChart() {
+        const { ctx, width, height } = setupHiDPICanvas(fdiCanvas, 350);
+        const pad = { top: 28, right: 24, bottom: 36, left: 54 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const minY = 21.5;
+        const maxY = 31.5;
+        const mapY = v => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
+        const mapX = i => pad.left + (i / Math.max(fdiHistory.length - 1, 1)) * plotW;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let t = 22; t <= 31; t += 2) {
+          const y = mapY(t);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(width - pad.right, y);
+          ctx.stroke();
+          ctx.fillText(`${t}°C`, pad.left - 8, y);
+        }
+
+        // Clean threshold line (Green dashed)
+        const baseVals = fdiHistory.slice(0, 15).map(d => d.val);
+        const cleanThreshY = mapY(mean(baseVals) + 3 * stdDev(baseVals));
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, cleanThreshY);
+        ctx.lineTo(width - pad.right, cleanThreshY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Adaptive 3σ Upper Threshold curve (Red dashed)
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        fdiHistory.forEach((pt, i) => {
+          const x = mapX(i);
+          const y = mapY(Math.min(pt.upperAll, maxY));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Sensor temperature ramp-up line
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        fdiHistory.forEach((pt, i) => {
+          const x = mapX(i);
+          const y = mapY(Math.min(pt.val, maxY));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Marker for Clean detection
+        if (fdiDetected.clean) {
+          const idx = fdiHistory.findIndex(d => d.sec === fdiDetected.clean.sec);
+          if (idx >= 0) {
+            const x = mapX(idx);
+            const y = mapY(fdiHistory[idx].val);
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#10b981';
+            ctx.fill();
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Clean Z-Score ұстады (${fdiDetected.clean.sec}с)`, x + 8, y - 6);
+          }
+        }
+
+        // Legend
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('— Датчик мәні (+0.05 °C/с)', pad.left + 6, 14);
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('--- Адаптивті 3σ шегі (бірге көтеріледі)', pad.left + 195, 14);
+      }
+
+      function startFdiTimer() {
+        if (fdiTimer) return;
+        fdiTimer = setInterval(stepFdiSimulation, fdiSpeed === 1 ? 450 : 200);
+      }
+
+      function stopFdiTimer() {
+        if (fdiTimer) {
+          clearInterval(fdiTimer);
+          fdiTimer = null;
+        }
+      }
+
+      document.getElementById('btnFdiStart').addEventListener('click', startFdiTimer);
+      document.getElementById('btnFdiPause').addEventListener('click', stopFdiTimer);
+      document.getElementById('btnFdiReset').addEventListener('click', () => {
+        stopFdiTimer();
+        initFdiState();
+      });
+
+      document.getElementById('btnSpeed1x').addEventListener('click', () => {
+        fdiSpeed = 1;
+        document.getElementById('btnSpeed1x').classList.add('btn-primary');
+        document.getElementById('btnSpeed2x').classList.remove('btn-primary');
+        if (fdiTimer) { stopFdiTimer(); startFdiTimer(); }
+      });
+
+      document.getElementById('btnSpeed2x').addEventListener('click', () => {
+        fdiSpeed = 2;
+        document.getElementById('btnSpeed2x').classList.add('btn-primary');
+        document.getElementById('btnSpeed1x').classList.remove('btn-primary');
+        if (fdiTimer) { stopFdiTimer(); startFdiTimer(); }
+      });
+
+      /* ========================================================================
+         MODULE 3: EMPIRICAL DASHBOARD CHARTS (FIG 1 & FIG 2) & CM TOGGLE
+         ======================================================================== */
+      function renderFig1BarChart() {
+        const canvas = document.getElementById('fig1BarCanvas');
+        const { ctx, width, height } = setupHiDPICanvas(canvas, 290);
+        const pad = { top: 32, right: 20, bottom: 44, left: 48 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const minY = 60;
+        const maxY = 100;
+        const mapY = v => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+        // Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let yVal = 60; yVal <= 100; yVal += 10) {
+          const y = mapY(yVal);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(width - pad.right, y);
+          ctx.stroke();
+          ctx.fillText(`${yVal}%`, pad.left - 8, y);
+        }
+
+        const groups = [
+          {
+            label: 'Қалыпты режим (n = 19)',
+            bars: [
+              { name: 'Z-Score', val: 88.17, color: '#64748b' },
+              { name: 'Isolation Forest', val: 94.38, color: '#3b82f6' },
+              { name: 'Deep Autoencoder', val: 96.52, color: '#10b981' }
+            ]
+          },
+          {
+            label: 'Аномалия режимі (n = 6)',
+            bars: [
+              { name: 'Z-Score', val: 73.33, color: '#ef4444' },
+              { name: 'Isolation Forest', val: 93.67, color: '#3b82f6' },
+              { name: 'Deep Autoencoder', val: 96.31, color: '#10b981' }
+            ]
+          }
+        ];
+
+        const groupWidth = plotW / 2;
+        const barW = Math.min(46, groupWidth / 4.5);
+
+        groups.forEach((g, gIdx) => {
+          const groupCenter = pad.left + groupWidth * (gIdx + 0.5);
+          const totalBarsW = g.bars.length * barW + (g.bars.length - 1) * 10;
+          const startX = groupCenter - totalBarsW / 2;
+
+          g.bars.forEach((b, bIdx) => {
+            const x = startX + bIdx * (barW + 10);
+            const y = mapY(b.val);
+            const h = pad.top + plotH - y;
+
+            ctx.fillStyle = b.color;
+            ctx.fillRect(x, y, barW, h);
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${b.val.toFixed(2)}%`, x + barW / 2, y - 9);
+          });
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(g.label, groupCenter, height - 16);
+        });
+
+        // Legend
+        const legendItems = [
+          { label: 'Z-Score (Baseline)', color: '#64748b' },
+          { label: 'Isolation Forest (ML)', color: '#3b82f6' },
+          { label: 'Deep Autoencoder (DL)', color: '#10b981' }
+        ];
+        let lx = pad.left;
+        legendItems.forEach(item => {
+          ctx.fillStyle = item.color;
+          ctx.fillRect(lx, 8, 11, 11);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(item.label, lx + 15, 14);
+          lx += 135;
+        });
+      }
+
+      function renderFig2ScatterChart() {
+        const canvas = document.getElementById('fig2ScatterCanvas');
+        const { ctx, width, height } = setupHiDPICanvas(canvas, 290);
+        const pad = { top: 32, right: 20, bottom: 44, left: 48 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const minX = 21.8, maxX = 31.8;
+        const minY = 68, maxY = 100;
+        const mapX = v => pad.left + ((v - minX) / (maxX - minX)) * plotW;
+        const mapY = v => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+        // Shaded Cluster Zones
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fillRect(mapX(22.1), pad.top, mapX(23.5) - mapX(22.1), plotH);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.08)';
+        ctx.fillRect(mapX(27.6), pad.top, mapX(31.5) - mapX(27.6), plotH);
+
+        // Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let yVal = 70; yVal <= 100; yVal += 10) {
+          const y = mapY(yVal);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(width - pad.right, y);
+          ctx.stroke();
+          ctx.fillText(`${yVal}%`, pad.left - 8, y);
+        }
+
+        ctx.textAlign = 'center';
+        for (let xVal = 22; xVal <= 31; xVal += 2) {
+          const x = mapX(xVal);
+          ctx.fillText(`${xVal}°C`, x, height - 16);
+        }
+
+        // Exact N = 25 representative points (19 normal + 6 anomaly)
+        const temps = [
+          22.3, 22.35, 22.4, 22.45, 22.5, 22.55, 22.6, 22.65, 22.7, 22.75,
+          22.8, 22.85, 22.9, 22.95, 23.0, 23.05, 23.1, 23.15, 23.2,
+          27.9, 28.4, 29.1, 29.8, 30.5, 31.2
+        ];
+
+        // Regression line for Z-Score (r = -0.985)
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(mapX(22.3), mapY(88.5));
+        ctx.lineTo(mapX(31.2), mapY(70.1));
+        ctx.stroke();
+        ctx.restore();
+
+        temps.forEach((t, idx) => {
+          const isAnom = t >= 27.9;
+          const jitter = Math.sin(idx * 2.1) * 0.25;
+          const zVal = isAnom ? (76.6 - (t - 27.9) * 1.95) : (88.3 - (t - 22.3) * 0.4 + jitter);
+          const ifVal = isAnom ? (93.67 + jitter * 0.5) : (94.38 + jitter);
+          const dlVal = isAnom ? (96.31 + jitter * 0.3) : (96.52 + jitter * 0.4);
+
+          // Z-score circle
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(mapX(t), mapY(zVal), 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Isolation Forest square
+          ctx.fillStyle = '#3b82f6';
+          ctx.fillRect(mapX(t) - 3.5, mapY(ifVal) - 3.5, 7, 7);
+
+          // Deep Autoencoder triangle
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.moveTo(mapX(t), mapY(dlVal) - 4.5);
+          ctx.lineTo(mapX(t) - 4, mapY(dlVal) + 3.5);
+          ctx.lineTo(mapX(t) + 4, mapY(dlVal) + 3.5);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Labels for clusters
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillStyle = '#6ee7b7';
+        ctx.textAlign = 'left';
+        ctx.fillText('1-кластер: Қалыпты (n=19)', mapX(22.15), 14);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText('2-кластер: Аномалия (n=6, r = -0.985)', mapX(27.2), 14);
+      }
+
+      document.getElementById('btnToggleCmDemo').addEventListener('click', () => {
+        const box = document.getElementById('cmDemoContainer');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      });
+
+      /* ========================================================================
+         MODULE 4: HYBRID ARCHITECTURE SIMULATOR & MQTT STREAM
+         ======================================================================== */
+      const nodeSensor = document.getElementById('nodeSensor');
+      const nodeEdge = document.getElementById('nodeEdge');
+      const nodeFog = document.getElementById('nodeFog');
+      const sensorState = document.getElementById('nodeSensorState');
+      const flowBanner = document.getElementById('flowResultBanner');
+
+      function resetArchHighlights() {
+        [nodeSensor, nodeEdge, nodeFog].forEach(el => {
+          el.classList.remove('highlight-active', 'highlight-blocked', 'highlight-ok');
+        });
+      }
+
+      document.getElementById('btnSendNormalPkt').addEventListener('click', () => {
+        resetArchHighlights();
+        nodeSensor.classList.add('highlight-active');
+        sensorState.textContent = 'Пакет: temp = 22.80 °C';
+
+        setTimeout(() => {
+          nodeEdge.classList.add('highlight-ok');
+          flowBanner.innerHTML = `<strong style="color: #34d399;">Нәтиже (Қалыпты пакет):</strong> Сигнатуралық сүзгі (0.2 мс) + Isolation Forest (2.4 мс) пакетті қауіпсіз деп таныды. Шлюзге ауыр Deep Autoencoder жүктемесі жіберілмеді. <strong>Жалпы кідіріс: ~2.6 мс.</strong>`;
+        }, 250);
+      });
+
+      document.getElementById('btnSendDosPkt').addEventListener('click', () => {
+        resetArchHighlights();
+        nodeSensor.classList.add('highlight-active');
+        sensorState.textContent = 'Пакет: UDP Flood (Mirai)';
+
+        setTimeout(() => {
+          nodeEdge.classList.add('highlight-blocked');
+          flowBanner.innerHTML = `<strong style="color: #f87171;">Нәтиже (DoS / Mirai шабуылы):</strong> ESP32 деңгейіндегі <strong>Сигнатуралық сүзгі</strong> шабуылды <strong>~0.2 мс</strong> ішінде бірден бұғаттады. Желілік арна мен Шлюз қорғалды.`;
+        }, 250);
+      });
+
+      document.getElementById('btnSendFdiPkt').addEventListener('click', () => {
+        resetArchHighlights();
+        nodeSensor.classList.add('highlight-active');
+        sensorState.textContent = 'Пакет: FDI temp = 29.40 °C';
+
+        setTimeout(() => {
+          nodeEdge.classList.add('highlight-active');
+          setTimeout(() => {
+            nodeFog.classList.add('highlight-blocked');
+            flowBanner.innerHTML = `<strong style="color: #fbbf24;">Нәтиже (Жасырын FDI шабуылы):</strong> ESP32-дегі <strong>Isolation Forest (2.8 мс)</strong> ауытқуды байқап, пакетті Шлюзге бағыттады. Шлюздегі <strong>Deep Autoencoder (14.5 мс, F1 = 96.47%)</strong> шабуылды растап, SOC дабылын қосты. <strong>Жалпы кідіріс: ~17.3 мс.</strong>`;
+          }, 350);
+        }, 250);
+      });
+
+      // Simulated Live MQTT JSON Stream
+      const mqttTerminal = document.getElementById('mqttTerminal');
+      let mqttActive = true;
+      let mqttTick = 0;
+
+      function appendMqttLine() {
+        if (!mqttActive) return;
+        mqttTick++;
+        const isSpike = mqttTick % 7 === 0;
+        const temp = isSpike ? (28.5 + Math.random() * 1.4).toFixed(2) : (22.65 + Math.random() * 0.35).toFixed(2);
+        const inferMs = (2.3 + Math.random() * 1.1).toFixed(1);
+        const status = isSpike ? 'ANOMALY_FORWARD_GATEWAY' : 'OK';
+        const color = isSpike ? '#fbbf24' : '#34d399';
+        const ts = new Date().toTimeString().split(' ')[0];
+
+        const line = document.createElement('div');
+        line.style.color = color;
+        line.textContent = `[${ts}] topic: satbayev/iiot/esp32-01 -> {"device":"esp32-node-01","temp":${temp},"iforest_ms":${inferMs},"ram_free_kb":348,"status":"${status}"}`;
+        mqttTerminal.appendChild(line);
+
+        if (mqttTerminal.children.length > 14) {
+          mqttTerminal.removeChild(mqttTerminal.firstChild);
+        }
+        mqttTerminal.scrollTop = mqttTerminal.scrollHeight;
+      }
+
+      setInterval(appendMqttLine, 1800);
+      appendMqttLine();
+
+      document.getElementById('btnToggleMqtt').addEventListener('click', (e) => {
+        mqttActive = !mqttActive;
+        e.target.textContent = mqttActive ? 'Ағынды тоқтату' : 'Ағынды жалғастыру';
+      });
+
+      /* ------------------------------------------------------------------------
+         INITIAL RENDER & WINDOW RESIZE HANDLER
+         ------------------------------------------------------------------------ */
+      renderMaskingSimulator();
+      initFdiState();
+
+      window.addEventListener('resize', () => {
+        const activeTab = document.querySelector('.tab-panel.active').id;
+        if (activeTab === 'tab1') renderMaskingSimulator();
+        if (activeTab === 'tab2') renderFdiChart();
+        if (activeTab === 'tab3') {
+          renderFig1BarChart();
+          renderFig2ScatterChart();
+        }
+      });
+    })();
+  </script>
+
+</body></html>
